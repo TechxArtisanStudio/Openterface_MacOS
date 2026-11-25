@@ -101,6 +101,10 @@ class CH32V208ControlChipset: BaseControlChipset {
     override func getVersion() -> String? {
         // CH32V208 version reporting might be different
         serialManager.getHidInfo()
+        let fwVersion = AppStatus.firmwareVersion
+        if fwVersion > 0 {
+            return "CH32V208-v\(fwVersion)"
+        }
         return "CH32V208-v\(AppStatus.chipVersion)"
     }
 

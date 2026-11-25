@@ -36,6 +36,7 @@ class SerialPortStatus: ObservableObject {
     @Published var isTargetConnected: Bool = false
     @Published var isControlChipsetReady: Bool = false
     @Published var chipVersion: Int8 = 0
+    @Published var firmwareVersion: UInt8 = 0
     @Published var serialPortName: String = "N/A"
     @Published var serialPortBaudRate: Int = 0
     @Published var isNumLockOn: Bool = false

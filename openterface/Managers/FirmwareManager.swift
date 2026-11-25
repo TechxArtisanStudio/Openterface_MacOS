@@ -343,6 +343,11 @@ class FirmwareManager: ObservableObject {
         if AppStatus.videoChipsetType == .ms2130s {
             return MS2130SFlashManager.shared.getVersion() ?? "Unknown"
         }
+        // For WCH chips (CH32V208, CH9329), return firmware version from 0x01 command
+        let fwVersion = AppStatus.firmwareVersion
+        if fwVersion > 0 {
+            return "v\(fwVersion)"
+        }
         return hidManager.getVersion() ?? "Unknown"
     }
 

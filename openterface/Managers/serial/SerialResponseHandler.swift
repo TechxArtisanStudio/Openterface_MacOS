@@ -228,18 +228,22 @@ extension SerialResponseHandler {
         let isNumLockOn = (data[7] & 0x01) == 0x01
         let isCapLockOn = (data[7] & 0x02) == 0x02
         let isScrollOn = (data[7] & 0x04) == 0x04
+        let firmwareVersion = data.count > 8 ? data[8] : UInt8(0)
 
 //        logger.log(content: isTargetConnected ? "The Target Screen keyboard and mouse are connected" : "The Target Screen keyboard and mouse are disconnected")
 
         // All @Published property mutations must happen on the main thread for SwiftUI to react
         DispatchQueue.main.async {
             SerialPortStatus.shared.chipVersion = chipVersion
+            SerialPortStatus.shared.firmwareVersion = firmwareVersion
             SerialPortStatus.shared.isTargetConnected = isTargetConnected
             SerialPortStatus.shared.isKeyboardConnected = isTargetConnected
             SerialPortStatus.shared.isMouseConnected = isTargetConnected
             SerialPortStatus.shared.isNumLockOn = isNumLockOn
             SerialPortStatus.shared.isCapLockOn = isCapLockOn
             SerialPortStatus.shared.isScrollOn = isScrollOn
+            AppStatus.chipVersion = chipVersion
+            AppStatus.firmwareVersion = firmwareVersion
         }
     }
     

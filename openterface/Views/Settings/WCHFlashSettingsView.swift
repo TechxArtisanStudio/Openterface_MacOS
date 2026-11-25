@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WCHFlashSettingsView: View {
     @StateObject private var ispManager = WCHISPManager.shared
+    @StateObject private var serialPortStatus = SerialPortStatus.shared
     @State private var selectedDeviceIndex: Int = 0
 
     var body: some View {
@@ -57,6 +58,34 @@ struct WCHFlashSettingsView: View {
                         .pickerStyle(.menu)
                         .disabled(ispManager.isConnected || ispManager.isOperationInProgress)
                     }
+
+                    // Firmware version section
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Firmware Version:")
+                                .fontWeight(.medium)
+                            Spacer()
+                            if serialPortStatus.firmwareVersion > 0 {
+                                Text("v\(serialPortStatus.firmwareVersion)")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundColor(.secondary)
+                            } else {
+                                Text("Unknown")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundColor(.secondary)
+                            }
+                            Button(action: readFirmwareVersion) {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(.caption)
+                            }
+                            .buttonStyle(.borderless)
+                            .help("Read Firmware Version from Device")
+                        }
+                    }
+                    .padding(6)
+                    .background(Color.gray.opacity(0.05))
+                    .cornerRadius(4)
+                    .disabled(!(SerialPortManager.shared.serialPort?.isOpen ?? false))
 
                     // Show VID/PID and details for scanned devices
                     if !ispManager.scannedDevices.isEmpty {
@@ -240,6 +269,15 @@ struct WCHFlashSettingsView: View {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(ispManager.statusMessage, forType: .string)
+    }
+
+    private var firmwareVersionString: String? {
+        let v = serialPortStatus.firmwareVersion
+        return v > 0 ? "v\(v)" : nil
+    }
+
+    private func readFirmwareVersion() {
+        SerialPortManager.shared.getHidInfo()
     }
 
     private var deviceStatusIndicator: some View {

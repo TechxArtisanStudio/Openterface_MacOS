@@ -109,6 +109,7 @@ struct AppStatus {
     static var hidInputVsyncWidth: UInt32 = 0
 
     static var chipVersion: Int8 = 0
+    static var firmwareVersion: UInt8 = 0
 
     static var isControlChipsetReady: Bool = false
     static var isNumLockOn: Bool = false
