@@ -110,6 +110,9 @@ struct SettingsScreen: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .frame(width: 900, height: 700)
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("OpenAudioSettings"))) { _ in
+            selectedTab = .audio
+        }
     }
 }
 

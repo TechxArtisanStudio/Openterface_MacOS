@@ -68,6 +68,7 @@
 		6B99F59C2E9A6C650073CDA2 /* MS2109VideoChipset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B99F5972E9A6C650073CDA2 /* MS2109VideoChipset.swift */; };
 		6B99F59D2E9A6C650073CDA2 /* MS2130SVideoChipset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B99F5982E9A6C650073CDA2 /* MS2130SVideoChipset.swift */; };
 		6B99F6172E9A860A0073CDA2 /* HIDManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B99F6162E9A860A0073CDA2 /* HIDManagerTests.swift */; };
+		C0FFEE112F1A000600ABCDEF /* AudioVolumeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE112F1A000500ABCDEF /* AudioVolumeTests.swift */; };
 		6BAFEFD22E03B8E3004331F6 /* VideoOutputDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAFEFD12E03B8E3004331F6 /* VideoOutputDelegate.swift */; };
 		6BAFF00F2E03E8C9004331F6 /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAFF00E2E03E8C9004331F6 /* KeysView.swift */; };
 		6BB5A6E125514BF7ACF1C48D /* MCPCaptureScreenTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5483D22117E949C0A6ADBA34 /* MCPCaptureScreenTool.swift */; };
@@ -255,6 +256,7 @@
 		6B99F5972E9A6C650073CDA2 /* MS2109VideoChipset.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MS2109VideoChipset.swift; sourceTree = "<group>"; };
 		6B99F5982E9A6C650073CDA2 /* MS2130SVideoChipset.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MS2130SVideoChipset.swift; sourceTree = "<group>"; };
 		6B99F6162E9A860A0073CDA2 /* HIDManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDManagerTests.swift; sourceTree = "<group>"; };
+		C0FFEE112F1A000500ABCDEF /* AudioVolumeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioVolumeTests.swift; sourceTree = "<group>"; };
 		6BAFEFD12E03B8E3004331F6 /* VideoOutputDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoOutputDelegate.swift; sourceTree = "<group>"; };
 		6BAFF00E2E03E8C9004331F6 /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
 		6BBCBA982ECEBEF200DFF2DE /* InputMonitorManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputMonitorManager.swift; sourceTree = "<group>"; };
@@ -499,6 +501,7 @@
 				A11CE0012F00000100000001 /* LocalPasteTests.swift */,
 				A11CE0022F00000200000001 /* SerialPortSelectionTests.swift */,
 				6B99F6162E9A860A0073CDA2 /* HIDManagerTests.swift */,
+				C0FFEE112F1A000500ABCDEF /* AudioVolumeTests.swift */,
 				AA001VNC2E9A00000073CDA2 /* VNCConnectionTests.swift */,
 				53FBE7BF2B3D66D6007785B0 /* openterfaceTests.swift */,
 				53CC660E2B8EE70C0081F927 /* LogTests.swift */,
@@ -1118,6 +1121,7 @@
 				53FBE7C02B3D66D6007785B0 /* openterfaceTests.swift in Sources */,
 				53CC660F2B8EE70C0081F927 /* LogTests.swift in Sources */,
 				6B99F6172E9A860A0073CDA2 /* HIDManagerTests.swift in Sources */,
+				C0FFEE112F1A000600ABCDEF /* AudioVolumeTests.swift in Sources */,
 				AA001VNC2E9B00000073CDA2 /* VNCConnectionTests.swift in Sources */,
 				61450E4925F748AEBDC842BD /* RDPCredSSPTests.swift in Sources */,
 				BB001RDP2F000001DEADBEEF /* RDPConnectionTests.swift in Sources */,

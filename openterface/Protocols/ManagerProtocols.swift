@@ -155,6 +155,8 @@ protocol AudioManagerProtocol: AnyObject {
     var selectedInputDevice: AudioDevice? { get }
     var selectedOutputDevice: AudioDevice? { get }
     var isAudioEnabled: Bool { get }
+    var volumePercent: Double { get }
+    var isMuted: Bool { get }
     
     
     func initializeAudio()
@@ -163,6 +165,8 @@ protocol AudioManagerProtocol: AnyObject {
     func startAudioSession()
     func stopAudioSession()
     func setAudioEnabled(_ enabled: Bool)
+    func setVolumePercent(_ percent: Double)
+    func setMuted(_ muted: Bool)
     func openSystemPreferences()
     func updateAvailableAudioDevices()
     
