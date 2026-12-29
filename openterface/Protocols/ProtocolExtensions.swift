@@ -130,6 +130,10 @@ extension AudioManagerProtocol {
             stopAudioSession()
         }
     }
+
+    /// Default no-op implementations for volume/mute (overridden by AudioManager)
+    func setVolumePercent(_ percent: Double) {}
+    func setMuted(_ muted: Bool) {}
 }
 
 extension USBDevicesManagerProtocol {

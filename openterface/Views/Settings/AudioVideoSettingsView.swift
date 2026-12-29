@@ -19,8 +19,59 @@ struct AudioVideoSettingsView: View {
                             audioManager.setAudioEnabled(enabled)
                         }
 
+                    Divider()
 
-                        Text("Status: \(audioManager.statusMessage)")
+                    // Output volume & mute, mirroring the Essential audio popover.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Volume")
+                            .font(.system(size: 14, weight: .medium))
+
+                        HStack(spacing: 8) {
+                            Image(systemName: AudioVolumeControl.speakerSymbolName(
+                                volumePercent: audioManager.volumePercent,
+                                isMuted: audioManager.isMuted
+                            ))
+                            .foregroundColor(
+                                AudioVolumeControl.isSilent(
+                                    volumePercent: audioManager.volumePercent,
+                                    isMuted: audioManager.isMuted
+                                ) ? .orange : .secondary
+                            )
+                            .frame(width: 18)
+
+                            Slider(
+                                value: Binding(
+                                    get: { audioManager.volumePercent },
+                                    set: { audioManager.setVolumePercent($0) }
+                                ),
+                                in: AudioVolumeControl.range,
+                                step: 1
+                            )
+                            .help("Audio volume")
+
+                            Text("\(AudioVolumeControl.displayPercent(audioManager.volumePercent))%")
+                                .font(.system(.caption, design: .monospaced))
+                                .foregroundColor(.secondary)
+                                .frame(width: 40, alignment: .trailing)
+                        }
+
+                        HStack(spacing: 8) {
+                            Button(audioManager.isMuted ? "Unmute" : "Mute") {
+                                audioManager.setMuted(!audioManager.isMuted)
+                            }
+                            .help(audioManager.isMuted ? "Unmute audio output" : "Mute audio output")
+
+                            if audioManager.isMuted {
+                                Label("Muted", systemImage: "speaker.slash.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.orange)
+                            }
+                        }
+                    }
+
+                    Divider()
+
+                    Text("Status: \(audioManager.statusMessage)")
                             .font(.caption)
                             .foregroundColor(audioManager.isAudioDeviceConnected ? .green : .orange)
 

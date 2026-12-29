@@ -228,6 +228,10 @@ Schema:
         
         // Load audio enabled preference from UserDefaults
         self.isAudioEnabled = UserDefaults.standard.object(forKey: "isAudioEnabled") as? Bool ?? false
+
+        // Load audio output volume preference from UserDefaults (percentage 0...100, default 80)
+        let savedAudioVolume = UserDefaults.standard.object(forKey: "audioVolumePercent") as? Int ?? 80
+        self.audioVolumePercent = min(max(savedAudioVolume, 0), 100)
         
         // Load keyboard layout preference from UserDefaults
         let savedKeyboardLayout = UserDefaults.standard.string(forKey: "keyboardLayout")
@@ -619,6 +623,18 @@ Schema:
     @Published var isAudioEnabled: Bool {
         didSet {
             UserDefaults.standard.set(isAudioEnabled, forKey: "isAudioEnabled")
+        }
+    }
+
+    // Audio output volume percentage persistence (0...100, default 80)
+    @Published var audioVolumePercent: Int {
+        didSet {
+            let clamped = min(max(audioVolumePercent, 0), 100)
+            if clamped != audioVolumePercent {
+                audioVolumePercent = clamped
+                return
+            }
+            UserDefaults.standard.set(audioVolumePercent, forKey: "audioVolumePercent")
         }
     }
 

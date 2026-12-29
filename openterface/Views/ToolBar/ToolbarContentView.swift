@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreAudio
 
 // A short platform label (e.g. "Win", "Linux") in a rounded-rectangle border.
 private struct TargetOSLogoView: View {
@@ -59,6 +60,7 @@ struct ToolbarContentView: ToolbarContent {
     @ObservedObject private var concreteSerialPortMgr: SerialPortManager = SerialPortManager.shared
     @ObservedObject private var serialPortStatus: SerialPortStatus = .shared
     @ObservedObject private var userSettings: UserSettings = .shared
+    @ObservedObject private var concreteAudioManager: AudioManager = .shared
 
     // Action callbacks
     var handleSwitchToggle: (Bool) -> Void
@@ -71,6 +73,9 @@ struct ToolbarContentView: ToolbarContent {
 
     // popover state for macro panel
     @State private var showMacrosPopover = false
+
+    // popover state for audio control (volume / mute / devices)
+    @State private var showAudioPopover = false
 
     // hover state for each selection button
     @State private var hovering9600 = false
@@ -87,6 +92,25 @@ struct ToolbarContentView: ToolbarContent {
     private var logger: LoggerProtocol { DependencyContainer.shared.resolve(LoggerProtocol.self) }
     private var shouldShowHardwareToggle: Bool { UserSettings.shared.connectionProtocolMode == .kvm }
     private var isShowingBaudrateTransition: Bool { isAwaitingControlChipsetReady }
+
+    private var audioToolbarSymbolName: String {
+        guard isAudioEnabled else { return "speaker.slash.fill" }
+        return AudioVolumeControl.speakerSymbolName(
+            volumePercent: concreteAudioManager.volumePercent,
+            isMuted: concreteAudioManager.isMuted
+        )
+    }
+
+    private var audioToolbarColor: Color {
+        guard isAudioEnabled else { return .red }
+        if AudioVolumeControl.isSilent(
+            volumePercent: concreteAudioManager.volumePercent,
+            isMuted: concreteAudioManager.isMuted
+        ) {
+            return .orange
+        }
+        return .green
+    }
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .automatic) {
@@ -122,25 +146,22 @@ struct ToolbarContentView: ToolbarContent {
             .disabled(true)
             .buttonStyle(PlainButtonStyle())
 
-            Menu {
-                Button(action: {
-                    toggleAudio(!isAudioEnabled)
-                }) {
-                    Label(isAudioEnabled ? "Mute Audio" : "Unmute Audio",
-                          systemImage: isAudioEnabled ? "speaker.slash" : "speaker.wave.3")
-                }
-
-                Divider()
-
-                Menu("Audio Settings") {
-                    AudioSourceMenuContent(audioManager: audioManager as! AudioManager)
-                }
+            Button {
+                showAudioPopover.toggle()
             } label: {
-                Image(systemName: isAudioEnabled ? "speaker.wave.3.fill" : "speaker.slash.fill")
+                Image(systemName: audioToolbarSymbolName)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 16, height: 16)
-                    .foregroundColor(isAudioEnabled ? .green : .red)
+                    .foregroundColor(audioToolbarColor)
+            }
+            .help("Audio: \(concreteAudioManager.statusMessage)")
+            .popover(isPresented: $showAudioPopover, arrowEdge: .bottom) {
+                AudioControlPopover(
+                    isAudioEnabled: isAudioEnabled,
+                    toggleAudio: toggleAudio,
+                    audioManager: concreteAudioManager
+                )
             }
 
             Button {
@@ -379,6 +400,171 @@ struct ToolbarContentView: ToolbarContent {
         case .none:
             return .gray
         }
+    }
+}
+
+// MARK: - Audio Control Popover (mirrors the Essential audio popover)
+struct AudioControlPopover: View {
+    let isAudioEnabled: Bool
+    let toggleAudio: (Bool) -> Void
+    @ObservedObject var audioManager: AudioManager
+
+    private var statusLabel: String {
+        if !isAudioEnabled { return "Disabled" }
+        if audioManager.isMuted { return "Muted" }
+        if !audioManager.isAudioDeviceConnected { return "No device" }
+        return audioManager.isAudioPlaying ? "Playing" : "Idle"
+    }
+
+    private var statusColor: Color {
+        if !isAudioEnabled { return .secondary }
+        if audioManager.isMuted { return .orange }
+        if !audioManager.isAudioDeviceConnected { return .orange }
+        return audioManager.isAudioPlaying ? .green : .secondary
+    }
+
+    private var isSilent: Bool {
+        AudioVolumeControl.isSilent(
+            volumePercent: audioManager.volumePercent,
+            isMuted: audioManager.isMuted
+        ) || !isAudioEnabled
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Header: title + status pill (matches the Rust popover)
+            HStack(spacing: 8) {
+                Text("Audio")
+                    .font(.headline)
+                Spacer()
+                Text(statusLabel)
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(statusColor)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(
+                        Capsule().fill(statusColor.opacity(0.15))
+                    )
+            }
+
+            Toggle("Enable audio streaming", isOn: Binding(
+                get: { isAudioEnabled },
+                set: { toggleAudio($0) }
+            ))
+
+            Divider()
+
+            // Volume row
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: AudioVolumeControl.speakerSymbolName(
+                        volumePercent: audioManager.volumePercent,
+                        isMuted: audioManager.isMuted || !isAudioEnabled
+                    ))
+                    .foregroundColor(isSilent ? .orange : .secondary)
+                    .frame(width: 18)
+
+                    Text("Volume")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+
+                    Slider(
+                        value: Binding(
+                            get: { audioManager.volumePercent },
+                            set: { audioManager.setVolumePercent($0) }
+                        ),
+                        in: AudioVolumeControl.range,
+                        step: 1
+                    )
+                    .help("Audio volume")
+
+                    Text("\(AudioVolumeControl.displayPercent(audioManager.volumePercent))%")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundColor(.secondary)
+                        .frame(width: 36, alignment: .trailing)
+                }
+
+                HStack(spacing: 8) {
+                    Button(audioManager.isMuted ? "Unmute" : "Mute") {
+                        audioManager.setMuted(!audioManager.isMuted)
+                    }
+                    .disabled(!isAudioEnabled)
+                    .help(audioManager.isMuted ? "Unmute audio output" : "Mute audio output")
+
+                    if audioManager.isMuted {
+                        Label("Muted", systemImage: "speaker.slash.fill")
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                    } else if isAudioEnabled && !audioManager.isAudioPlaying {
+                        Text(audioManager.statusMessage)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                }
+            }
+
+            Divider()
+
+            // Input / output device selection
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Microphone (Input)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                if audioManager.availableInputDevices.isEmpty {
+                    Text("No input devices available")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Picker("Microphone", selection: Binding<AudioDeviceID?>(
+                        get: { audioManager.selectedInputDevice?.deviceID },
+                        set: { id in
+                            guard let id = id,
+                                  let device = audioManager.availableInputDevices.first(where: { $0.deviceID == id }) else { return }
+                            audioManager.selectInputDevice(device)
+                        }
+                    )) {
+                        ForEach(audioManager.availableInputDevices) { device in
+                            Text(device.name).tag(Optional(device.deviceID))
+                        }
+                    }
+                    .labelsHidden()
+                    .controlSize(.small)
+                }
+
+                Text("Speakers (Output)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                if audioManager.availableOutputDevices.isEmpty {
+                    Text("No output devices available")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Picker("Speakers", selection: Binding<AudioDeviceID?>(
+                        get: { audioManager.selectedOutputDevice?.deviceID },
+                        set: { id in
+                            guard let id = id,
+                                  let device = audioManager.availableOutputDevices.first(where: { $0.deviceID == id }) else { return }
+                            audioManager.selectOutputDevice(device)
+                        }
+                    )) {
+                        ForEach(audioManager.availableOutputDevices) { device in
+                            Text(device.name).tag(Optional(device.deviceID))
+                        }
+                    }
+                    .labelsHidden()
+                    .controlSize(.small)
+                }
+
+                Button("Refresh Audio Devices") {
+                    audioManager.updateAvailableAudioDevices()
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(14)
+        .frame(width: 300)
     }
 }
 

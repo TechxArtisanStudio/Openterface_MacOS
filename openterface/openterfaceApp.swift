@@ -518,6 +518,40 @@ struct openterfaceApp: App {
                             (audioManager as! AudioManager).updateAvailableAudioDevices()
                         }
                     }
+
+                    Divider()
+
+                    Menu("Volume") {
+                        Button("Volume Up (+5%)") {
+                            let mgr = audioManager as! AudioManager
+                            mgr.setVolumePercent(mgr.volumePercent + 5)
+                        }
+
+                        Button("Volume Down (-5%)") {
+                            let mgr = audioManager as! AudioManager
+                            mgr.setVolumePercent(mgr.volumePercent - 5)
+                        }
+
+                        Divider()
+
+                        Button("Mute") {
+                            (audioManager as! AudioManager).setMuted(true)
+                        }
+
+                        Button("Unmute") {
+                            (audioManager as! AudioManager).setMuted(false)
+                        }
+                    }
+
+                    Button("Audio Control…") {
+                        showSetKeyWindow()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                            NotificationCenter.default.post(
+                                name: Notification.Name("OpenAudioSettings"),
+                                object: nil
+                            )
+                        }
+                    }
                 }
                 Menu("Camera Control") {
                     Button(action: {
